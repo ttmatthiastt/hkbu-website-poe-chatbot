@@ -82,7 +82,7 @@ DEMO
 ![Chatbot demo](screenshots/demo.png)
 ![Multiple Language Support](screenshots/language.png)
 ![Night Mode](screenshots/night.png)
-![News Fetching](screenshots/news.png)
+![News Fetching](screenshots/news_fetching.png)
 
 ------------------------------------------------------------
 LIVE HKBU NEWS (REAL-TIME FETCHING)
