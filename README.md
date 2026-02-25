@@ -75,15 +75,30 @@ PREREQUISITES
 - npm installed
 
 ------------------------------------------------------------
-DEMO
-------------------------------------------------------------
+## Demo
 
+### Homepage
 ![Homepage](screenshots/home.png)
-![Chatbot demo](screenshots/demo.png)
-![Multiple Language Support](screenshots/language.png)
-![Night Mode](screenshots/night.png)
-![News Fetching](screenshots/news_fetching.png)
 
+---
+
+### Chatbot Interaction
+![Chatbot demo](screenshots/demo.png)
+
+---
+
+### Multiple Language Support
+![Multiple Language Support](screenshots/language.png)
+
+---
+
+### Night Mode
+![Night Mode](screenshots/night.png)
+
+---
+
+### Live News Fetching
+![News Fetching](screenshots/news_fetching.png)
 ------------------------------------------------------------
 LIVE HKBU NEWS (REAL-TIME FETCHING)
 ------------------------------------------------------------
