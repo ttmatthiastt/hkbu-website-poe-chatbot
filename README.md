@@ -78,13 +78,11 @@ PREREQUISITES
 DEMO
 ------------------------------------------------------------
 
-Screenshots included in the /screenshots folder:
-
-- screenshots/home.png          → Homepage
-- screenshots/demo.png          → Chatbot demo
-- screenshots/language.png      → Multiple language support
-- screenshots/night.png         → Night mode
-- screenshots/news_fetching.png          → News fetching feature
+![Homepage](screenshots/home.png)
+![Chatbot demo](screenshots/demo.png)
+![Multiple Language Support](screenshots/language.png)
+![Night Mode](screenshots/night.png)
+![News Fetching](screenshots/news.png)
 
 ------------------------------------------------------------
 LIVE HKBU NEWS (REAL-TIME FETCHING)
