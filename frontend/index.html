@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BuddyBU Virtual Assistant</title>
+
+ 
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <style>
+    :root {
+      --bg: #f5f3ff;
+      --panel: #faf5ff;
+      --text: #1f2937;
+      --bot: #ede9fe;
+      --user: #d8b4fe;
+      --accent: #8b5cf6;
+    }
+    body.dark {
+      --bg: #0b1020;
+      --panel: #0f172a;
+      --text: #e5e7eb;
+      --bot: rgba(255,255,255,0.05);
+      --user: #6d28d9;
+      --accent: #67e8f9;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif;
+    }
+
+    #chat-container {
+      width: min(900px, 92vw);
+      height: min(720px, 92vh);
+      background: var(--panel);
+      border-radius: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.10);
+      padding: 18px;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      gap: 12px;
+      position: relative;
+    }
+
+    #logo { height: 40px; user-select: none; }
+
+    #mode-toggle {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    #messages {
+      overflow-y: auto;
+      padding: 8px 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .message-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bot-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex: 0 0 36px;
+    }
+    .bot-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    .bubble {
+      max-width: 75%;
+      padding: 10px 14px;
+      border-radius: 16px;
+      white-space: normal;
+      line-height: 1.35;
+    }
+    .bubble.user { background: var(--user); margin-left: auto; }
+    .bubble.bot { background: var(--bot); }
+    .bubble.bot p { margin: 0 0 10px 0; }
+    .bubble.bot p:last-child { margin-bottom: 0; }
+
+    .bubble a { color: var(--accent); text-decoration: none; }
+    .bubble a:hover { text-decoration: underline; }
+
+    #typing-indicator {
+      display: none;
+      height: 18px;
+      margin: 6px 0 0 46px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #a78bfa;
+      margin-right: 4px;
+      animation: bounce 1.2s infinite;
+    }
+    .dot-2 { animation-delay: 0.15s; }
+    .dot-3 { animation-delay: 0.30s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); opacity: .3; }
+      40% { transform: translateY(-5px); opacity: 1; }
+    }
+
+    #composer {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(0,0,0,0.06);
+    }
+
+    #userInput {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid rgba(0,0,0,0.12);
+      border-radius: 12px;
+      outline: none;
+      background: white;
+    }
+
+    body.dark #userInput {
+      background: #0b1020;
+      color: var(--text);
+      border-color: rgba(255,255,255,0.10);
+    }
+
+    #sendBtn {
+      min-width: 88px;
+      border: none;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      padding: 0 16px;
+      cursor: pointer;
+    }
+
+    #quick-replies {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 0 0 6px 0;
+    }
+    .quick-btn {
+      border: 1px solid rgba(0,0,0,0.1);
+      background: white;
+      border-radius: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+    body.dark .quick-btn {
+      background: #0b1020;
+      color: var(--text);
+      border-color: rgba(255,255,255,0.12);
+    }
+  </style>
+</head>
+
+<body>
+  <div id="chat-container">
+    <div style="display:flex; align-items:center; gap:10px;">
+      <img id="logo" src="assets/buddybu-logo.png" alt="BuddyBU Logo" />
+      <div id="quick-replies">
+        <button class="quick-btn">Library hours</button>
+        <button class="quick-btn">Campus map</button>
+        <button class="quick-btn">Accommodation</button>
+        <button class="quick-btn">Student Affairs</button>
+        <button class="quick-btn">Facilities</button>
+        <button class="quick-btn" id="hkbu-news-btn">Latest news at HKBU</button>
+      </div>
+    </div>
+
+    <div id="messages"></div>
+
+    <div id="typing-indicator">
+      <span class="dot dot-1"></span>
+      <span class="dot dot-2"></span>
+      <span class="dot dot-3"></span>
+    </div>
+
+    <div id="composer">
+      <input id="userInput" placeholder="Ask me anything about HKBU..." />
+      <button id="sendBtn">Send</button>
+    </div>
+
+    <button id="mode-toggle">Night</button>
+  </div>
+
+  <script>
+    const messagesDiv = document.getElementById("messages");
+    const userInput = document.getElementById("userInput");
+    const sendBtn = document.getElementById("sendBtn");
+    const typingIndicator = document.getElementById("typing-indicator");
+    const modeToggle = document.getElementById("mode-toggle");
+
+    /* Markdown config */
+    marked.setOptions({
+      breaks: true,
+      sanitize: true
+    });
+
+    /* Remove [[6]][doc_6] references */
+    function cleanRefs(str = "") {
+      return (str || "")
+        .replace(/###\s*References[\s\S]*$/i, "")
+        .replace(/\[\[\d+\]\]\[doc_\d+\]/g, "")
+        .replace(/\[\d+\]/g, "")
+        .replace(/\[doc_\d+\]/g, "");
+    }
+
+    modeToggle.addEventListener("click", () => {
+      document.body.classList.toggle("dark");
+      modeToggle.textContent = document.body.classList.contains("dark") ? "Day" : "Night";
+    });
+
+    document.getElementById("quick-replies").addEventListener("click", (e) => {
+      if (e.target.classList.contains("quick-btn") && e.target.id !== "hkbu-news-btn") {
+        sendMessage(e.target.textContent);
+      }
+    });
+
+    function addUserMessage(text) {
+      const row = document.createElement("div");
+      row.className = "message-row";
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble user";
+      bubble.textContent = text;
+
+      row.appendChild(bubble);
+      messagesDiv.appendChild(row);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    function addBotMessage(markdownText) {
+      let cleaned = cleanRefs(markdownText || "");
+
+      // Make sure headings and inline bullets start on new lines (so Markdown works).
+      cleaned = cleaned.replace(/(?<!\n)###\s/g, "\n\n### ");
+      cleaned = cleaned.replace(/(?<!\n)\s-\s+/g, "\n- ");
+
+      // Add paragraph spacing without breaking lists/headings.
+      cleaned = cleaned.replace(/(?<!\n)\n(?!\n|\s*[-*+]\s|\s*\d+\.\s|\s*###\s)/g, "\n\n");
+
+      const row = document.createElement("div");
+      row.className = "message-row";
+
+      const avatar = document.createElement("div");
+      avatar.className = "bot-avatar";
+      avatar.innerHTML = '<img src="assets/buddybu-logo.png" alt="Bot" />';
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble bot";
+      bubble.innerHTML = marked.parse(cleaned);
+
+      row.appendChild(avatar);
+      row.appendChild(bubble);
+      messagesDiv.appendChild(row);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function sendMessage(text) {
+      const content = text ?? userInput.value;
+      if (!content.trim()) return;
+
+      addUserMessage(content);
+      userInput.value = "";
+      typingIndicator.style.display = "block";
+
+      try {
+        const resp = await fetch("http://localhost:3001/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: content }),
+        });
+
+        const data = await resp.json();
+        typingIndicator.style.display = "none";
+        addBotMessage(data.answer);
+
+      } catch (err) {
+        typingIndicator.style.display = "none";
+        addBotMessage("❌ Error connecting to server.");
+      }
+    }
+
+    // --- NEW: handle "Latest news at HKBU" button ---
+    document.getElementById("hkbu-news-btn").addEventListener("click", async () => {
+      addUserMessage("Latest news at HKBU");
+      typingIndicator.style.display = "block";
+
+      try {
+        const resp = await fetch("http://localhost:3001/hkbu-news?limit=5");
+        const data = await resp.json();
+        typingIndicator.style.display = "none";
+
+        if (data.ok && data.items && data.items.length > 0) {
+          const newsMarkdown = `Here are the latest ${data.items.length} news published by the HKBU website:\n\n` +
+            data.items.map((n, i) => `${i + 1}. [${n.title}](${n.url})`).join("\n");
+          addBotMessage(newsMarkdown);
+        } else {
+          addBotMessage(data.message || "No news found.");
+        }
+
+      } catch (err) {
+        typingIndicator.style.display = "none";
+        addBotMessage("❌ Error fetching HKBU news.");
+      }
+    });
+
+    sendBtn.addEventListener("click", () => sendMessage());
+    userInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendMessage();
+    });
+
+    window.addEventListener("load", () => {
+      addBotMessage("Hello! I’m **BuddyBU**, your 24/7 HKBU assistant.\n\nHow can I help you today?");
+    });
+  </script>
+</body>
+</html>
